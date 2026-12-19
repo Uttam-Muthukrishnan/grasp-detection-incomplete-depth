@@ -14,7 +14,7 @@ University of Europe for Applied Sciences, by **Uttam Muthukrishnan** and **Sai 
 
 | 📄 Final report | 🎞️ Slides | 📓 Notebook (Kaggle) | 💾 Archived code (Zenodo) |
 |---|---|---|---|
-| [`report/Final_Report.pdf`](report/Final_Report.pdf) | [`presentation/Final_Presentation.pptx`](presentation/Final_Presentation.pptx) | [Kaggle notebook](https://www.kaggle.com/code/krishna389/grasp15-incomplete-depth) | [10.5281/zenodo.25396165](https://doi.org/10.5281/zenodo.25396165) |
+| [`report/Final_Report.pdf`](report/Final_Report.pdf) | [`presentation/Final_Presentation.pptx`](presentation/Final_Presentation.pptx) | [Uttam's notebook](https://www.kaggle.com/code/uttammuthukrishnan/grasp-detection-with-incomplete-depth-cornell) · [Sai's notebook](https://www.kaggle.com/code/krishna389/grasp15-incomplete-depth) | [10.5281/zenodo.25396165](https://doi.org/10.5281/zenodo.25396165) |
 
 ---
 
@@ -125,7 +125,7 @@ All raw numbers are CSV files in [`results/`](results/); every figure is in [`fi
 
 ### Option A: no installation, run on Kaggle (easiest)
 
-Open the [Kaggle notebook](https://www.kaggle.com/code/krishna389/grasp15-incomplete-depth), click **Copy & Edit**,
+Open the [Kaggle notebook](https://www.kaggle.com/code/uttammuthukrishnan/grasp-detection-with-incomplete-depth-cornell), click **Copy & Edit**,
 add the dataset `oneoneliu/cornell-grasp` with **Add Input**, set **Accelerator: GPU** and **Internet: on**, then **Run All**.
 The fold-0 experiments take about 1–2 hours on a free T4 GPU.
 
@@ -223,8 +223,10 @@ pattern and drag the *depth removed* slider to watch the predicted grasp change.
 
 ## 8. Authors, citation and license
 
-* **Uttam Muthukrishnan**
-* **Sai Krishna Nadakuduru** ([original course repository](https://github.com/saikrishna389/grasp15-incomplete-depth))
+| | Email | GitHub | Kaggle |
+|---|---|---|---|
+| **Uttam Muthukrishnan** | uttam.muthukrishnan@ue-germany.de | [this repository](https://github.com/Uttam-Muthukrishnan/grasp-detection-incomplete-depth) | [notebook](https://www.kaggle.com/code/uttammuthukrishnan/grasp-detection-with-incomplete-depth-cornell) |
+| **Sai Krishna Nadakuduru** | sai.nadakuduru@ue-germany.de | [course repository](https://github.com/saikrishna389/grasp15-incomplete-depth) | [notebook](https://www.kaggle.com/code/krishna389/grasp15-incomplete-depth) |
 
 Course: Pattern Recognition, University of Europe for Applied Sciences (Potsdam), 2026.
 
