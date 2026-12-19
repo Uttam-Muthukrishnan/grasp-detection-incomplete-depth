@@ -1,0 +1,576 @@
+% ============================================================================================
+%  Pattern Recognition, Phase 3: final report, Project 15
+%  IEEE conference layout (IEEEtran). Build: pdflatex main && bibtex main && pdflatex main && pdflatex main
+%  numbers.tex holds every number taken from the notebook run; figures/ holds every figure.
+% ============================================================================================
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+\usepackage[T1]{fontenc}
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit}
+\usepackage{url}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue]{hyperref}
+
+% ------------------------------------------------------------------ REPORT MACROS (keep these)
+% Draft notes: set to \draftnotesfalse before submitting to hide every red note.
+\newif\ifdraftnotes \draftnotesfalse
+\newcommand{\NOTE}[1]{\ifdraftnotes{\color{red}\footnotesize[Note: #1]}\fi}
+% Numbers that come from the notebook are macros. Until prepare_report.py has been run they print
+% as a red [??]. numbers.tex (written by prepare_report.py) replaces them with the real values.
+\newcommand{\PH}{\textcolor{red}{\textbf{[??]}}}
+\makeatletter
+\newcommand{\defnum}[1]{\@for\n:=#1\do{\expandafter\providecommand\csname\n\endcsname{\PH}}}
+\makeatother
+% Rectangle counts of the mirror, as printed by the notebook (fig01); prepare_report.py recounts them if data/cornell exists
+\providecommand{\nPos}{5,110}\providecommand{\nNeg}{2,909}\providecommand{\nRect}{8,019}\providecommand{\pctPos}{64}
+\defnum{splitTrainImg,splitTrainObj,splitValImg,splitValObj,splitTestImg,splitTestObj}
+\defnum{clsAccCnnRgb,clsAccCnnRgbdm,clsAccTlRgb,clsAccTlRgbdm,clsPrecCnnRgb,clsPrecCnnRgbdm,clsPrecTlRgb,clsPrecTlRgbdm}
+\defnum{clsRecCnnRgb,clsRecCnnRgbdm,clsRecTlRgb,clsRecTlRgbdm,clsFoneCnnRgb,clsFoneCnnRgbdm,clsFoneTlRgb,clsFoneTlRgbdm}
+\defnum{clsAucCnnRgb,clsAucCnnRgbdm,clsAucTlRgb,clsAucTlRgbdm,clsParamsCnnRgb,clsParamsCnnRgbdm,clsParamsTlRgb,clsParamsTlRgbdm}
+\defnum{clsMsCnnRgb,clsMsCnnRgbdm,clsMsTlRgb,clsMsTlRgbdm,clsBestEpCnnRgb,clsBestEpCnnRgbdm,clsBestEpTlRgb,clsBestEpTlRgbdm}
+\defnum{clsTrainAccCnnRgb,clsTrainAccCnnRgbdm,clsTrainAccTlRgb,clsTrainAccTlRgbdm}
+\defnum{clsBestModel,clsBestAcc,clsGainDepthCnn,clsGainDepthTl,clsGainTlRgb,clsGainTlRgbdm}
+\defnum{clsRobCnnRgbdmRandomFull,clsRobCnnRgbdmRandomMin,clsRobCnnRgbdmObjectFull,clsRobCnnRgbdmObjectMin}
+\defnum{clsRobTlRgbdmRandomFull,clsRobTlRgbdmRandomMin,clsRobTlRgbdmObjectFull,clsRobTlRgbdmObjectMin}
+\defnum{detAccCnnRgb,detAccCnnRgbdm,detAccTlRgbdm,detNCnnRgb,detNCnnRgbdm,detNTlRgbdm}
+\defnum{detParamsCnnRgb,detParamsCnnRgbdm,detParamsTlRgbdm,detMsCnnRgb,detMsCnnRgbdm,detMsTlRgbdm,detGainTl}
+\defnum{detRobCnnRgbdmRandomFull,detRobCnnRgbdmRandomMin,detRobCnnRgbdmObjectFull,detRobCnnRgbdmObjectMin}
+\defnum{detRobTlRgbdmRandomFull,detRobTlRgbdmRandomMin,detRobTlRgbdmObjectFull,detRobTlRgbdmObjectMin}
+\defnum{mcnRgbP,mcnTlP,mcnRgbPHolm,mcnTlPHolm,mcnRgbOnlyRef,mcnRgbOnlyOther,mcnTlOnlyRef,mcnTlOnlyOther,hFourOutcome}
+\providecommand{\nImages}{885}
+\InputIfFileExists{numbers}{}{}
+% A figure that the notebook has not produced yet is shown as a red box with its file name.
+\newlength{\figw}
+\newcommand{\fig}[2]{\setlength{\figw}{#2}\IfFileExists{figures/#1}{\includegraphics[width=\figw]{figures/#1}}%
+  {\fbox{\parbox[c][3cm][c]{\dimexpr\figw-2\fboxsep-1pt\relax}{\centering\color{red}\small missing figure\\\texttt{\detokenize{#1}}\\(run the notebook, then prepare\_report.py)}}}}
+% Project links
+\newcommand{\githuburl}{https://github.com/saikrishna389/grasp15-incomplete-depth}
+\newcommand{\doiurl}{https://doi.org/10.5281/zenodo.25396165}
+\newcommand{\kaggleurl}{https://www.kaggle.com/code/krishna389/grasp15-incomplete-depth}
+% ------------------------------------------------------------------ end of REPORT MACROS
+
+\begin{document}
+
+\title{Grasp Detection When Depth Measurements Are Incomplete:\\ RGB vs.\ RGB-D CNNs on Unseen Objects\thanks{Pattern Recognition course project, Project 15 of the IEEE SEA 2027 CNN Project Catalogue.}}
+
+\author{\IEEEauthorblockN{Sai Krishna Nadakuduru}
+\IEEEauthorblockA{University of Europe for Applied Sciences\\
+\href{mailto:sai.nadakuduru@ue-germany.de}{sai.nadakuduru@ue-germany.de}}
+\and
+\IEEEauthorblockN{Uttam Muthukrishnan}
+\IEEEauthorblockA{University of Europe for Applied Sciences\\
+\href{mailto:uttam.muthukrishnan@ue-germany.de}{uttam.muthukrishnan@ue-germany.de}}}
+
+\maketitle
+
+% ============================================================================================
+\begin{abstract}
+Most CNN grasp detectors take a colour image and a depth image as input, yet depth cameras often fail on transparent, shiny, dark or thin objects. We measure how much CNNs for planar grasping depend on depth, and what happens when it is missing. On the Cornell Grasp Dataset we study two tasks: classifying a candidate grasp rectangle as graspable or not, and detecting the best grasp in an image. Models are tested on unseen objects with object-wise 5-fold cross-validation, and 0--100\,\% of the depth pixels are removed with four structured failure patterns. We compare RGB-only and RGB-D inputs, a cheap robustness recipe (random depth masking during training plus a depth-validity input channel), and CNNs trained from scratch against an ImageNet-pretrained ResNet-18. For detection, depth gave no measurable benefit on unseen objects: an RGB-only CNN reached 87.8\,$\pm$\,3.5\,\% rectangle accuracy and an RGB-D CNN 87.0\,$\pm$\,3.1\,\%. The plain RGB-D model did not collapse without depth, but it was weakest under partial, structured masking (down to 85.0\,\%). The model with masking augmentation and a validity channel stayed between 87.2\,\% and 88.4\,\% for every pattern and level, within 0.6 points of the RGB-only baseline and closer to it than the other RGB-D models. For grasp-rectangle classification, depth had no consistent effect (\clsGainDepthCnn\ points for a CNN trained from scratch, \clsGainDepthTl\ for an ImageNet-pretrained ResNet-18), while ResNet-18 scored higher than the scratch CNN with the same input (\clsAccTlRgbdm\,\% against \clsAccCnnRgbdm\,\%). On one fold, a ResNet-18 U-Net detector reached \detAccTlRgbdm\,\% against \detAccCnnRgbdm\,\% for the scratch detector, a difference that is not significant. Fold-to-fold variation (3--4 points) is larger than most differences, so we report trends rather than significant effects.
+\end{abstract}
+
+\begin{IEEEkeywords}
+grasp detection, RGB-D, missing depth, convolutional neural networks, transfer learning, Cornell Grasp Dataset
+\end{IEEEkeywords}
+
+% ============================================================================================
+\section{Introduction}
+
+A robot that picks up an object must decide where to place its gripper and how to orient it. CNNs solve this \emph{grasp detection} problem directly from camera images and are the standard approach for planar grasping \cite{lenz2015,redmon2015,morrison2018,kumra2020}. Most detectors use RGB-D cameras, whose depth image gives the 3-D shape of the object and seems essential for grasping.
+
+In practice, depth sensors fail often. Structured-light, stereo and time-of-flight cameras return no depth, or wrong depth, on transparent objects, shiny or black surfaces, thin parts and object boundaries \cite{sajjan2020,zhang2018depth}. These are exactly the objects that household and warehouse robots must handle. Grasp detectors, however, are usually trained and evaluated with clean depth, so it is unclear how much they rely on it and how they fail when it is missing. In pattern-recognition terms, incomplete depth is a \emph{missing-data} problem in the pre-processing stage of the recognition system \cite{fieguth2022}.
+
+This project measures that dependence in a controlled way. Our contributions are:
+\begin{itemize}
+\item a leakage-free evaluation of RGB and RGB-D CNNs on \emph{unseen objects} of the Cornell Grasp Dataset \cite{jiang2011}, using object-wise cross-validation and a fixed centre crop instead of a crop around the ground-truth grasps;
+\item a progressive depth-masking protocol with four failure patterns (random, block, edge, object) from 0 to 100\,\% missing depth;
+\item a test of a cheap robustness recipe: random depth masking during training plus a binary depth-validity input channel;
+\item a comparison of CNNs trained from scratch with ImageNet-pretrained ResNet-18 models \cite{he2016} on two tasks, grasp-rectangle classification and grasp detection.
+\end{itemize}
+
+We address four research questions (RQ) with one hypothesis (H) each:
+\begin{itemize}
+\item \textbf{RQ1:} With complete depth, does an RGB-D CNN classify and detect grasps on unseen objects better than an RGB-only CNN? \textbf{H1:} yes.
+\item \textbf{RQ2:} How does an RGB-D CNN trained on clean depth degrade as depth is removed, and does the pattern of missing depth matter? \textbf{H2:} it falls below RGB-only once enough depth is missing, and losing depth on the object itself hurts most.
+\item \textbf{RQ3:} Do random depth masking during training and a validity channel make RGB-D CNNs degrade gracefully without losing clean accuracy? \textbf{H3:} yes; with no depth the model matches RGB-only, with full depth it loses nothing.
+\item \textbf{RQ4:} Does transfer learning from ImageNet outperform CNNs trained from scratch on this small dataset? \textbf{H4:} it improves classification, and the RGB vs.\ RGB-D conclusions stay the same.
+\end{itemize}
+
+Section~\ref{sec:related} reviews related work, Section~\ref{sec:data} describes the dataset, Sections~\ref{sec:method} and~\ref{sec:setup} the method and experimental setup, Section~\ref{sec:results} the results, and Sections~\ref{sec:discussion} and~\ref{sec:conclusion} discuss them and conclude.
+
+% ============================================================================================
+\section{Related Work}\label{sec:related}
+
+\textbf{Grasp detection on Cornell.} Jiang et al.\ introduced the oriented grasp rectangle and the Cornell Grasp Dataset \cite{jiang2011}. Lenz et al.\ applied deep learning with a two-stage sliding-window detector \cite{lenz2015}. Redmon and Angelova regressed grasps in a single pass with an AlexNet-style CNN \cite{redmon2015}, and Kumra and Kanan used ImageNet-pretrained ResNet-50 features for RGB and depth \cite{kumra2017}. Generative approaches predict a grasp quality, angle and width for every pixel: GG-CNN \cite{morrison2018} is small and fast, and GR-ConvNet \cite{kumra2020} adds residual blocks and reports about 97\,\% accuracy on Cornell. Our detector follows this generative design. Larger benchmarks such as Jacquard \cite{depierre2018} and GraspNet-1Billion \cite{fang2020} contain more objects and clutter. Table~\ref{tab:literature} lists reported Cornell accuracies. Published results differ from ours in cropping, input and training length (several public implementations crop around the annotated grasps and train for longer), so they are not directly comparable and are mostly higher than ours.
+
+\begin{table}[t]
+\centering
+\caption{Reported Cornell rectangle accuracy (\%). IW = image-wise, OW = object-wise split. Protocols (crop, epochs, input) differ between papers.}
+\label{tab:literature}
+\begin{tabular}{lcc}
+\toprule
+Method & IW & OW \\
+\midrule
+Lenz et al.\ \cite{lenz2015} & 73.9 & 75.6 \\
+Redmon \& Angelova \cite{redmon2015} & 88.0 & 87.1 \\
+Kumra \& Kanan \cite{kumra2017} & 89.2 & 89.0 \\
+GR-ConvNet \cite{kumra2020} & 97.7 & 96.6 \\
+\midrule
+Ours, RGB-D CNN (fixed crop, 20 epochs) & 89.8 & 87.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Incomplete depth.} ClearGrasp \cite{sajjan2020} reconstructs the depth of transparent objects with a dedicated network before grasping, and Zhang and Funkhouser complete missing depth from the colour image \cite{zhang2018depth}. These methods repair the input. We ask the opposite question: how much does a grasp detector need depth at all, and can it be trained to tolerate holes without a repair network? Classical inpainting \cite{bertalmio2001} is used only as a cheap filler.
+
+\textbf{Robustness to missing inputs.} ModDrop \cite{neverova2016} randomly drops whole input modalities during training so that a multi-modal network still works when one is missing. Sparsity-invariant CNNs \cite{uhrig2017} pass an explicit validity mask through the network for sparse depth. Our recipe combines both ideas in the simplest form: random partial depth masking during training and the validity mask as one extra input channel.
+
+\textbf{Transfer learning and interpretation.} ImageNet-pretrained features \cite{deng2009} transfer well to small datasets \cite{yosinski2014}, and ResNets \cite{he2016} are the usual backbone. We use Grad-CAM \cite{selvaraju2017} to inspect where classifiers look, and McNemar's test \cite{mcnemar1947,dietterich1998} with Holm correction \cite{holm1979} for paired model comparisons.
+
+% ============================================================================================
+\section{Dataset Description}\label{sec:data}
+
+We use the Cornell Grasp Dataset \cite{jiang2011} in the Kaggle mirror \cite{cornellmirror} (\url{https://www.kaggle.com/datasets/oneoneliu/cornell-grasp}), because the original page is offline. Table~\ref{tab:dataset} summarises it and Fig.~\ref{fig:examples} shows examples. Each image shows one object lying alone on a white table, with hand-labelled positive (good) and negative (bad) grasp rectangles. The mirror lacks the file \texttt{z.txt} that maps each image to its physical object, which is required for an object-wise split; we use a copy of the original file, included in our repository.
+
+\begin{table}[t]
+\centering
+\caption{Cornell Grasp Dataset as used in this project.}
+\label{tab:dataset}
+\begin{tabular}{p{2.6cm}p{5.0cm}}
+\toprule
+Property & Value \\
+\midrule
+Images & \nImages\ RGB-D images, 640$\times$480 pixels (RGB PNG + depth point cloud) \\
+Scene & one household object on a white table \\
+Objects / categories & 244 physical objects from 93 categories (1--28 images per category) \\
+Grasp rectangles & \nRect\ in total: \nPos\ positive, \nNeg\ negative \\
+Task B classes & graspable (positive, \pctPos\,\%) vs.\ not graspable (negative) \\
+Task C target & best grasp rectangle; several positive rectangles per image \\
+Split & object-wise 5-fold CV, 174--180 test images per fold \\
+Depth quality & dense in the 320$\times$320 working crop (100\,\% valid pixels without masking) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\fig{fig02_dataset_examples.png}{\columnwidth}
+\caption{Cornell examples. Top: RGB with positive (green) and negative (red) rectangles; the thick side marks the gripper opening. Bottom: depth images.}
+\label{fig:examples}
+\end{figure}
+
+\textbf{Depth quality.} In the mirror we used, the depth images are complete inside the 320$\times$320 crop used by our models: the fraction of valid depth pixels is 1.0 for every test image when no masking is applied. A masking level of 0\,\% therefore means complete depth, and all missing depth in our experiments is introduced in a controlled way by the masking protocol of Section~\ref{sec:masking}.
+
+\textbf{Class balance.} Task B is imbalanced (about two positive rectangles for every negative one; Fig.~\ref{fig:classdist}). We handle this with a class-weighted loss and macro-averaged metrics.
+
+\begin{figure}[t]
+\centering
+\fig{fig01_class_distribution.png}{\columnwidth}
+\caption{Left: rectangle classes for Task B. Right: images per object category (25 most frequent).}
+\label{fig:classdist}
+\end{figure}
+
+\textbf{Splits.} All images of one physical object fall into the same fold, so the test objects are never seen in training. Ten percent of the training images form a validation set for model selection (validation images can show training objects; only the test objects are unseen); the test fold is used only once, for the final evaluation. On fold 0, used by the notebook, the split is \splitTrainImg\ training images (\splitTrainObj\ objects), \splitValImg\ validation images and \splitTestImg\ test images (\splitTestObj\ unseen objects). Classification patches inherit the split of their image.
+
+% ============================================================================================
+\section{Methodology}\label{sec:method}
+
+Fig.~\ref{fig:pipeline} gives an overview. Both tasks share the same images, splits, preprocessing and masking protocol.
+
+The pipeline follows the four components of a pattern-recognition system \cite{fieguth2022}: \emph{data acquisition} (the Cornell images were recorded with an RGB-D sensor), \emph{pre-processing} (cropping, normalisation and the handling of missing depth, Sections~\ref{sec:preproc}--\ref{sec:masking}), \emph{feature extraction} (learned by the convolutional layers instead of hand-crafted descriptors) and \emph{classification} (a two-class softmax in Task B, a per-pixel grasp-quality map in Task C). Training data (the training folds, with 10\,\% held out for validation) and test data (the held-out fold of unseen objects) are kept strictly separate.
+
+\begin{figure*}[t]
+\centering
+\fig{pipeline.png}{0.95\textwidth}
+\caption{Pipeline. Images are split by object, preprocessed and fed to two tasks: Task B classifies rectangle-aligned patches, Task C detects grasps in the whole image. Each task compares a CNN trained from scratch with an ImageNet-pretrained ResNet-18, and RGB with RGB-D (+ validity mask) input. All models are evaluated under progressive depth masking.}
+\label{fig:pipeline}
+\end{figure*}
+
+\subsection{Problem formulation}
+\textbf{Task B (classification).} Given a patch $x\in\mathbb{R}^{C\times96\times96}$ cut out along a candidate grasp rectangle, predict $y\in\{0,1\}$ (not graspable / graspable).
+\textbf{Task C (detection).} Given an image $x\in\mathbb{R}^{C\times224\times224}$, predict a grasp $g=(u,v,\theta,w)$: centre, angle and gripper opening. A prediction is correct under the Cornell rectangle criterion if, for at least one ground-truth rectangle, the angle differs by less than 30$^\circ$ and the Jaccard index (IoU) exceeds 25\,\%.
+The input has $C=3$ channels (RGB), 4 (RGB-D) or 5 (RGB-D + validity mask).
+
+\subsection{Preprocessing}\label{sec:preproc}
+\textbf{Crop and resize.} Each image is cropped to a fixed 320$\times$320 window at the image centre and resized to 224$\times$224. Some public implementations crop around the annotated grasps, which can leak label information at test time; a fixed crop avoids this.
+\textbf{Normalisation.} RGB is standardised per image (detection) or with ImageNet mean and standard deviation (classification). Depth is converted to metres, the median depth (the table) is subtracted, and $\pm$15\,cm is mapped to $[-1,1]$.
+\textbf{Missing depth} is filled by Navier--Stokes inpainting \cite{bertalmio2001}. If fewer than 10 valid pixels remain, the depth channel is set to zero.
+\textbf{Validity mask.} A binary image $m$ with $m=1$ where depth was measured and $m=0$ where it is missing. It is the fifth input channel of the RGB-D + mask models.
+\textbf{Classification patches.} Each labelled rectangle is rotated so that the gripper opening is horizontal, cut with a 1.4$\times$ margin and resized to 104$\times$104 (96$\times$96 after cropping).
+
+\subsection{Progressive depth masking}\label{sec:masking}
+For a level $p\in\{0,0.1,\dots,1\}$, a fraction $p$ of the valid depth pixels is removed with one of four strategies that mimic real sensor failures (Fig.~\ref{fig:masking}):
+\textbf{random}, independent pixel dropout (sensor noise);
+\textbf{block}, random rectangles of 8--48 pixels (occlusions, specular patches);
+\textbf{edge}, pixels closest to depth discontinuities first (shadows at object boundaries);
+\textbf{object}, the nearest pixels first, i.e.\ the object before the table (transparent or shiny objects).
+Masks are seeded per image, so every model sees identical inputs at test time.
+
+\begin{figure}[t]
+\centering
+\fig{fig03_masking_strategies.png}{\columnwidth}
+\caption{The four depth-masking strategies at 30\,\% (top) and 70\,\% (bottom) removed depth. White pixels are missing.}
+\label{fig:masking}
+\end{figure}
+
+\subsection{Data augmentation}
+\textbf{Detection:} rotation by a multiple of 90$^\circ$ plus up to $\pm$11$^\circ$, zoom 0.85--1.25 and shift $\pm$30 pixels, applied to the image and the labels. \textbf{Classification:} random 96$\times$96 crop, horizontal and vertical flips (a parallel gripper is symmetric) and brightness/contrast jitter. \textbf{Depth-masking augmentation} (robust models only): for 80\,\% of training samples, a strategy is drawn at random from \{random, block, edge, object, full\} and a level $p\sim\mathcal{U}(0,1)$; the other 20\,\% stay clean.
+
+\subsection{CNN models}
+Table~\ref{tab:arch} summarises the four networks and Fig.~\ref{fig:arch} shows the two detectors.
+
+\textbf{SmallCNN (Task B, scratch).} Four blocks with 32, 64, 128 and 256 filters; each block is two 3$\times$3 convolutions with batch normalisation \cite{ioffe2015} and ReLU, followed by 2$\times$2 max-pooling. Global average pooling, dropout 0.3 and a linear layer give two logits.
+
+\textbf{ResNet-18 classifier (Task B, transfer learning).} An ImageNet-pretrained ResNet-18 \cite{he2016}. The first convolution is extended to 4 or 5 input channels: the pretrained RGB filters are copied and every extra channel starts from the mean RGB filter. The 1000-class layer is replaced by dropout and a 2-class layer, and the whole network is fine-tuned.
+
+\textbf{Generative grasp CNN (Task C, scratch).} A GR-ConvNet-style network \cite{kumra2020}: an encoder (9$\times$9 convolution, two stride-2 convolutions), five residual blocks at 1/4 resolution, and a decoder with two transposed convolutions back to full resolution. A 1$\times$1 head predicts four maps: grasp quality $Q$ (sigmoid), $\cos2\theta$ and $\sin2\theta$ (tanh) and width $W$ (sigmoid). RGB, RGB-D and RGB-D + mask variants differ only in the number of input channels.
+
+\textbf{ResNet-18 U-Net (Task C, transfer learning).} The pretrained ResNet-18 stem and layers 1--3 form the encoder (same channel adaptation). A four-stage U-Net decoder \cite{ronneberger2015} with skip connections returns to full resolution and uses the same four-map head, loss and post-processing as the scratch detector.
+
+\textbf{Post-processing.} The maps are smoothed with a Gaussian filter, and the pixel with the highest quality gives the top-1 grasp, with its angle $\theta=\tfrac12\operatorname{atan2}(\sin2\theta,\cos2\theta)$ and width.
+
+\begin{table}[t]
+\centering
+\caption{Models (parameter counts for 5-channel input).}
+\label{tab:arch}
+\begin{tabular}{llcc}
+\toprule
+Model & Task & Pretrained & Params \\
+\midrule
+SmallCNN & B: classification & no & 1.2\,M \\
+ResNet-18 classifier & B: classification & ImageNet & 11.2\,M \\
+GR-ConvNet-style CNN & C: detection & no & 1.9\,M \\
+ResNet-18 U-Net & C: detection & ImageNet & 3.6\,M \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\resizebox{0.85\textwidth}{!}{%
+\begin{tikzpicture}[
+  blk/.style={draw, rounded corners=2pt, minimum height=1.0cm, align=center, font=\scriptsize, fill=#1},
+  blk/.default=white, ar/.style={-{Latex[length=1.6mm]}, thick}, node distance=0.28cm]
+  % scratch detector
+  \node[font=\scriptsize\bfseries, anchor=west] at (-0.2,1.05) {(a) GR-ConvNet-style CNN, trained from scratch};
+  \node[blk=gray!10] (in) at (0,0) {input\\$C{\times}224^2$};
+  \node[blk=teal!15, right=of in] (e1) {9$\times$9 conv\\32};
+  \node[blk=teal!15, right=of e1] (e2) {4$\times$4 conv /2\\64};
+  \node[blk=teal!15, right=of e2] (e3) {4$\times$4 conv /2\\128};
+  \node[blk=orange!20, right=of e3] (res) {5 residual\\blocks, 128};
+  \node[blk=blue!12, right=of res] (d1) {up-conv $\times$2\\64};
+  \node[blk=blue!12, right=of d1] (d2) {up-conv $\times$2\\32};
+  \node[blk=blue!12, right=of d2] (d3) {9$\times$9 conv\\32};
+  \node[blk=red!12, right=of d3] (out) {$Q,\cos2\theta,$\\$\sin2\theta, W$};
+  \foreach \a/\b in {in/e1,e1/e2,e2/e3,e3/res,res/d1,d1/d2,d2/d3,d3/out} \draw[ar] (\a) -- (\b);
+  % transfer detector
+  \node[font=\scriptsize\bfseries, anchor=west] at (-0.2,-1.15) {(b) ResNet-18 U-Net, ImageNet-pretrained encoder};
+  \node[blk=gray!10] (in2) at (0,-2.2) {input\\$C{\times}224^2$};
+  \node[blk=teal!15, right=of in2] (s) {stem\\64, /2};
+  \node[blk=teal!15, right=of s] (l1) {layer1\\64, /4};
+  \node[blk=teal!15, right=of l1] (l2) {layer2\\128, /8};
+  \node[blk=teal!15, right=of l2] (l3) {layer3\\256, /16};
+  \node[blk=blue!12, right=of l3] (u3) {up\\128, /8};
+  \node[blk=blue!12, right=of u3] (u2) {up\\64, /4};
+  \node[blk=blue!12, right=of u2] (u1) {up\,+\,up\\32, /1};
+  \node[blk=red!12, right=of u1] (out2) {$Q,\cos2\theta,$\\$\sin2\theta, W$};
+  \foreach \a/\b in {in2/s,s/l1,l1/l2,l2/l3,l3/u3,u3/u2,u2/u1,u1/out2} \draw[ar] (\a) -- (\b);
+  \draw[ar, dashed, gray] (l2.south) to[bend right=35] node[below, font=\tiny]{skip} (u3.south);
+  \draw[ar, dashed, gray] (l1.south) to[bend right=30] (u2.south);
+  \draw[ar, dashed, gray] (s.south) to[bend right=25] (u1.south);
+\end{tikzpicture}}
+\caption{Detector architectures. Both output four maps of size 224$\times$224 and use the same loss and post-processing. Teal: encoder, orange: bottleneck, blue: decoder, red: output head. $C=3$, 4 or 5 input channels.}
+\label{fig:arch}
+\end{figure*}
+
+\subsection{Training objectives}
+\textbf{Classification:} cross-entropy with class weights inversely proportional to class frequency.
+\textbf{Detection:} the sum of smooth-L1 losses on the four maps. Targets are drawn on the middle third of each positive rectangle, as in GG-CNN \cite{morrison2018}.
+For every model, the checkpoint with the best validation accuracy is kept.
+
+\textbf{Optimisation view.} Training is an optimisation problem \cite{luger2009,theodoridis2020}: the loss is the cost (objective) function over the network weights, and Adam/AdamW is a gradient-descent, i.e.\ hill-climbing, local search on this cost landscape. Such a search can stop in a local minimum; mini-batch noise, the cosine learning-rate schedule and the repetition of training on five folds (similar to a multi-start search) reduce this risk. Population-based and stochastic search methods such as genetic algorithms and simulated annealing \cite{kruse2022,luger2009} were not used to train the weights: with 1--11 million parameters they would need far more evaluations of the objective function than gradient descent.
+
+\subsection{Evaluation metrics and statistics}
+\textbf{Classification:} accuracy, macro-averaged precision, recall and F1, ROC-AUC, and the confusion matrix.
+\textbf{Detection:} top-1 rectangle accuracy.
+\textbf{Robustness:} accuracy as a function of the masking level, and the normalised area under this curve (AUC, i.e.\ the mean accuracy over all levels from 0 to 100\,\%).
+\textbf{Variability:} mean $\pm$ standard deviation over the five folds.
+\textbf{Paired tests:} McNemar's exact test \cite{mcnemar1947} on per-image outcomes of two models tested on the same images, with Holm correction \cite{holm1979}.
+\textbf{Interpretation:} Grad-CAM \cite{selvaraju2017} and the most confident errors.
+
+% ============================================================================================
+\section{Experimental Setup and Implementation}\label{sec:setup}
+
+\textbf{Experiments.} (1) \emph{Detection, 5 folds:} the scratch CNN with RGB, RGB-D, RGB-D + masking augmentation, and RGB-D + validity mask + masking augmentation, each trained on all 5 object-wise folds and evaluated with 4 strategies $\times$ 11 levels (\texttt{run\_all.sh}). (2) \emph{Classification, fold 0:} \{SmallCNN, ResNet-18\} $\times$ \{RGB, RGB-D + mask with masking augmentation\}. (3) \emph{Detection with transfer learning, fold 0:} scratch CNN (RGB), scratch CNN (RGB-D + mask) and ResNet-18 U-Net (RGB-D + mask), trained in the notebook and compared with McNemar's test. (4) \emph{Sanity check:} an RGB-D detector on an image-wise split, to compare with the literature.
+
+\textbf{Hyperparameters} are listed in Table~\ref{tab:hyper}. Pretrained layers use a learning rate 10$\times$ smaller than new layers.
+
+\begin{table}[t]
+\centering
+\caption{Training hyperparameters.}
+\label{tab:hyper}
+\begin{tabular}{lcc}
+\toprule
+ & Task B (classification) & Task C (detection) \\
+\midrule
+Input size & 96$\times$96 patch & 224$\times$224 image \\
+Optimiser & AdamW \cite{loshchilov2019}, wd $10^{-4}$ & Adam \cite{kingma2015} \\
+Learning rate & $10^{-3}$, cosine \cite{loshchilov2017} & $10^{-3}$, cosine \\
+Batch size & 64 & 8 \\
+Epochs & 15 & 20 $\times$ 500 batches \\
+Loss & weighted cross-entropy & smooth L1 (4 maps) \\
+Model selection & best val.\ accuracy & best val.\ rectangle acc. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Implementation and hardware.} Python 3.9, PyTorch 2.8 \cite{paszke2019}, torchvision, OpenCV and scikit-learn. The 5-fold detection grid was trained on an Apple MacBook Pro (M4, 24\,GB) with the MPS backend; one detector takes about 25 minutes for 20 epochs, and the grid ran overnight. The notebook experiments (classification and fold-0 transfer learning) were run on a Kaggle GPU notebook. Seeds are fixed (seed 0 for training, 123 for test masks).
+
+\textbf{Reproducibility.} Code, notebook and result files are public at \url{\githuburl} (archived at \url{\doiurl}); the notebook also runs on Kaggle (\url{\kaggleurl}). All numbers in Section~\ref{sec:results} are produced by this code: the 5-fold detection numbers come from \texttt{results/obj\_fold*.csv}, the classification and transfer-learning numbers from the Kaggle notebook run, whose tables are stored in \texttt{results/}. An earlier complete run of the same notebook is kept in \texttt{results/earlier\_run/}.
+
+\textbf{Front end.} A small Gradio web application (\texttt{app/app.py}) loads a trained detector, lets a user upload a Cornell image and its depth, choose a masking strategy and remove 0--100\,\% of the depth with a slider, and shows the predicted grasps, the quality map and the best grasp's parameters (Fig.~\ref{fig:frontend}). In the example, the RGB-D + validity-mask CNN places its best grasp across the middle of a remote control both with full depth and with all depth removed (quality 0.91), which illustrates the robustness measured in Section~\ref{sec:results}.
+
+\begin{figure}[t]
+\centering
+\fig{fig17_frontend.png}{\columnwidth}
+\caption{Web front end on image pcd0100 (remote control), object masking. Left: 0\,\% depth removed, top-3 grasps. Right: 100\,\% depth removed, top-1 grasp; the predicted grasp stays in place.}
+\label{fig:frontend}
+\end{figure}
+
+% ============================================================================================
+\section{Results}\label{sec:results}
+
+\subsection{Task B: grasp-rectangle classification}
+
+\textbf{Training curves.} Fig.~\ref{fig:clscurves} shows training and validation loss and accuracy of the four classifiers. The best validation epochs were \clsBestEpCnnRgb, \clsBestEpCnnRgbdm, \clsBestEpTlRgb\ and \clsBestEpTlRgbdm\ (in the order of Table~\ref{tab:cls}).
+The pretrained ResNet-18 models start high (above 96\,\% validation accuracy after one epoch) and converge within a few epochs, whereas the scratch CNNs need about ten epochs and show unstable validation loss early on. ResNet-18 fits the training set almost perfectly (final training accuracy \clsTrainAccTlRgb\,\% vs.\ about 98\,\% on validation), so it over-fits more than the SmallCNN (\clsTrainAccCnnRgb\,\% training accuracy), but this did not hurt its test accuracy.
+
+\begin{figure*}[t]
+\centering
+\fig{fig06_cls_training_curves.png}{0.9\textwidth}
+\caption{Task B: training and validation loss (top) and accuracy (bottom) per epoch for the four classifiers (fold 0).}
+\label{fig:clscurves}
+\end{figure*}
+
+\textbf{Test results.} Table~\ref{tab:cls} compares the four classifiers on the unseen test objects of fold 0, and Fig.~\ref{fig:cm} shows their confusion matrices. The best model is \clsBestModel\ with \clsBestAcc\,\% accuracy. Adding depth and the validity mask changed accuracy by \clsGainDepthCnn\ points for the scratch CNN and \clsGainDepthTl\ points for ResNet-18. Transfer learning changed accuracy by \clsGainTlRgb\ points with RGB input and \clsGainTlRgbdm\ points with RGB-D + mask input.
+The scratch CNNs mostly make false negatives (51 and 67 good grasps rejected vs.\ 21 and 17 bad grasps accepted, Fig.~\ref{fig:cm}). The ResNet-18 models make fewer errors in total and balance them more evenly (25 and 20 false negatives vs.\ 28 and 17 false positives), but the RGB ResNet-18 accepts more bad grasps than either scratch CNN. For a robot, false positives are the more costly error, because a bad grasp would be executed.
+
+\begin{table}[t]
+\centering
+\caption{Task B: classification on unseen objects (fold 0, test set). Precision, recall and F1 are macro-averaged. Time per patch on the Kaggle GPU.}
+\label{tab:cls}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lcccccc}
+\toprule
+Model & Acc. & Prec. & Rec. & F1 & AUC & ms \\
+\midrule
+SmallCNN, RGB & \clsAccCnnRgb & \clsPrecCnnRgb & \clsRecCnnRgb & \clsFoneCnnRgb & \clsAucCnnRgb & \clsMsCnnRgb \\
+SmallCNN, RGB-D+m & \clsAccCnnRgbdm & \clsPrecCnnRgbdm & \clsRecCnnRgbdm & \clsFoneCnnRgbdm & \clsAucCnnRgbdm & \clsMsCnnRgbdm \\
+ResNet-18, RGB & \clsAccTlRgb & \clsPrecTlRgb & \clsRecTlRgb & \clsFoneTlRgb & \clsAucTlRgb & \clsMsTlRgb \\
+ResNet-18, RGB-D+m & \clsAccTlRgbdm & \clsPrecTlRgbdm & \clsRecTlRgbdm & \clsFoneTlRgbdm & \clsAucTlRgbdm & \clsMsTlRgbdm \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\fig{fig07_confusion_matrices.png}{0.9\textwidth}
+\caption{Task B: confusion matrices on the test set (fold 0, unseen objects). Rows: true class, columns: predicted class.}
+\label{fig:cm}
+\end{figure*}
+
+\begin{figure}[t]
+\centering
+\fig{fig08_roc_curves.png}{0.8\columnwidth}
+\caption{Task B: ROC curves on the test set.}
+\label{fig:roc}
+\end{figure}
+
+\textbf{Robustness.} Fig.~\ref{fig:clsrob} shows classification accuracy as depth is removed. With all depth removed, the RGB-D + mask SmallCNN reached \clsRobCnnRgbdmObjectFull\,\% (lowest value over all object-masking levels: \clsRobCnnRgbdmObjectMin\,\%), and the RGB-D + mask ResNet-18 \clsRobTlRgbdmObjectFull\,\% (lowest: \clsRobTlRgbdmObjectMin\,\%). The SmallCNN loses at most 1.7 points from its clean accuracy and the ResNet-18 at most 0.7 points, so with masking augmentation and the validity channel both classifiers degrade only slightly. The SmallCNN remains below its RGB-only counterpart at every level, whereas the ResNet-18 remains above its own.
+
+\begin{figure}[t]
+\centering
+\fig{fig09_cls_robustness.png}{\columnwidth}
+\caption{Task B: test accuracy vs.\ removed depth (random and object masking). RGB models are dashed reference lines.}
+\label{fig:clsrob}
+\end{figure}
+
+\subsection{Task C: detection on unseen objects (5 folds)}
+
+\textbf{Sanity check.} On an image-wise split (fold 0), the RGB-D detector reached 89.8\,\% test accuracy. This is below the 97\,\% of GR-ConvNet \cite{kumra2020}, as expected with a leakage-free fixed crop and 20 epochs instead of longer training, and it confirms that the pipeline learns meaningful grasps.
+
+\textbf{Overall comparison.} Table~\ref{tab:det5} summarises the four detectors over all five object-wise folds, Table~\ref{tab:folds} gives the per-fold clean accuracy, and Fig.~\ref{fig:curves} shows the full degradation curves.
+
+\begin{table}[t]
+\centering
+\caption{Task C: rectangle accuracy (\%) on unseen objects, mean $\pm$ std over 5 object-wise folds. Clean = complete depth, $p=1$ = all depth removed, AUC = mean accuracy over all masking levels (worst strategy in brackets).}
+\label{tab:det5}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccc}
+\toprule
+Model (scratch CNN) & Clean & $p=1$ & AUC (worst) \\
+\midrule
+RGB only & 87.8\,$\pm$\,3.5 & 87.8 & 87.8 \\
+RGB-D & 87.0\,$\pm$\,3.1 & 86.8\,$\pm$\,3.8 & 86.0 (object) \\
+RGB-D, mask-aug & 86.8\,$\pm$\,2.6 & 85.3\,$\pm$\,2.9 & 86.3 (object) \\
+\textbf{RGB-D + validity, mask-aug} & \textbf{88.0\,$\pm$\,3.4} & \textbf{88.4\,$\pm$\,4.0} & \textbf{87.7 (edge)} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Task C: clean rectangle accuracy (\%) per object-wise fold (174--180 test images each; one image is about 0.6 points).}
+\label{tab:folds}
+\begin{tabular}{lccccc}
+\toprule
+Model & F0 & F1 & F2 & F3 & F4 \\
+\midrule
+RGB only & 87.5 & 86.2 & 83.9 & 94.4 & 87.0 \\
+RGB-D & 86.4 & 88.5 & 85.0 & 92.1 & 83.0 \\
+RGB-D, mask-aug & 85.8 & 89.7 & 83.3 & 89.9 & 85.3 \\
+RGB-D + validity, mask-aug & 90.9 & 83.9 & 83.9 & 91.0 & 90.4 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\fig{masking_curves.png}{\textwidth}
+\caption{Task C: rectangle accuracy on unseen objects as an increasing fraction of depth is removed, for four masking strategies. Points are means over five object-wise folds, error bars the standard deviation across folds. Dashed: RGB-only model, which does not use depth.}
+\label{fig:curves}
+\end{figure*}
+
+\textbf{H1 (complete depth).} With complete depth the plain RGB-D model reached 87.0\,\%, slightly below RGB-only at 87.8\,\%. Fold by fold, RGB-D beat RGB-only in two folds and lost in three (Table~\ref{tab:folds}). Only the validity-mask model was marginally above RGB-only (88.0\,\%). All differences are below one point, much smaller than the 3--4 point spread between folds.
+
+\textbf{H2 (removing depth).} The plain RGB-D model never collapsed: its accuracy stayed between 85.0\,\% and 88.0\,\% for every strategy and level. Ranked by AUC, object masking hurt most (86.0), followed by block (86.3), edge (86.7) and random (87.0). The curve is U-shaped rather than monotonic: accuracy fell to 85.5\,\% at 30\,\% object masking, and to 85.4\,\% and 85.0\,\% at 80\,\% block and edge masking, but recovered to 86.8\,\% with all depth removed.
+
+\textbf{H3 (robustness recipe).} The model with masking augmentation and the validity channel had the highest accuracy both with complete depth and with no depth, and the highest AUC of the RGB-D models for every strategy; only under edge masking at 30--40\,\% did the plain RGB-D model match or exceed it (88.0 vs.\ 87.3\,\% at 30\,\%). Its curve is nearly flat for all four strategies, never below 87.2\,\% and thus at most 0.6 points below RGB-only (AUC 87.7--88.0), and it reached 88.4\,\% with no depth at all without losing clean accuracy. Its advantage over RGB-only is not consistent across folds: with all depth removed it was better in two folds (by 3.4 and 4.0 points) and worse in three (by 1.1 to 1.7 points). Masking augmentation \emph{without} the validity channel did not help: that model was the weakest without depth (85.3\,\%), below RGB-only in four of five folds.
+
+\subsection{Task C: transfer learning and paired tests (fold 0)}
+
+Fig.~\ref{fig:detcurves} shows the detector training curves and Table~\ref{tab:det} the fold-0 comparison including the ResNet-18 U-Net. The transfer-learning detector changed accuracy by \detGainTl\ points relative to the scratch RGB-D + mask CNN. On the 176 test images, the ResNet-18 U-Net solved \mcnTlOnlyOther\ images that the scratch CNN missed, and missed \mcnTlOnlyRef\ that the scratch CNN solved; McNemar's test gives $p=\mcnTlP$, or $p=\mcnTlPHolm$ after Holm correction. The scratch RGB CNN beat the scratch RGB-D + mask CNN by \mcnRgbOnlyOther\ to \mcnRgbOnlyRef\ discordant images ($p=\mcnRgbP$, Holm $p=\mcnRgbPHolm$). Neither difference is significant at the 5\,\% level, with or without correction. Without any depth (object masking, $p=1$) both RGB-D + mask detectors stayed within about one point of their clean accuracy (\detRobCnnRgbdmObjectFull\,\% for the scratch CNN and \detRobTlRgbdmObjectFull\,\% for the ResNet-18 U-Net; Fig.~\ref{fig:detrob}).
+The notebook retrained the fold-0 detectors on a different GPU, so its scratch-CNN accuracies (\detAccCnnRgb\,\% with RGB and \detAccCnnRgbdm\,\% with RGB-D + mask) differ from the fold-0 column of Table~\ref{tab:folds} (87.5\,\% and 90.9\,\%) by +1.1 and $-$4.5 points. An earlier complete run of the same notebook gave 85.2\,\%, 88.6\,\% and 94.9\,\% for the three detectors of Table~\ref{tab:det}. Repeated training therefore moves single-fold results by up to about five points and can change the order of RGB and RGB-D + mask, so fold-0 differences of this size should not be interpreted.
+
+\begin{figure}[t]
+\centering
+\fig{fig14_det_robustness_fold0.png}{\columnwidth}
+\caption{Task C, fold 0: rectangle accuracy vs.\ removed depth (random and object masking) for the scratch and transfer-learning detectors. Dashed: scratch RGB-only CNN.}
+\label{fig:detrob}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\fig{fig12_det_training_curves.png}{\columnwidth}
+\caption{Task C: training loss (left) and validation rectangle accuracy (right) per epoch for the three fold-0 detectors.}
+\label{fig:detcurves}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Task C: scratch CNN vs.\ transfer learning, fold 0 test set (unseen objects). Accuracy with complete depth and with all depth removed (object masking).}
+\label{tab:det}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccc}
+\toprule
+Model & Clean & $p=1$ & Params & ms/img \\
+\midrule
+CNN, RGB & \detAccCnnRgb & -- & \detParamsCnnRgb\,M & \detMsCnnRgb \\
+CNN, RGB-D+mask & \detAccCnnRgbdm & \detRobCnnRgbdmObjectFull & \detParamsCnnRgbdm\,M & \detMsCnnRgbdm \\
+ResNet-18 U-Net, RGB-D+mask & \detAccTlRgbdm & \detRobTlRgbdmObjectFull & \detParamsTlRgbdm\,M & \detMsTlRgbdm \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\fig{fig13_det_mcnemar.png}{\columnwidth}
+\caption{Paired outcomes on the fold-0 test images: counts of images that both, one or neither detector solved, with McNemar p-values.}
+\label{fig:mcnemar}
+\end{figure}
+
+\subsection{Qualitative results and error analysis}
+Fig.~\ref{fig:qual} shows predicted grasps on unseen objects, including failures. Fig.~\ref{fig:gradcam} shows Grad-CAM heat maps of the classifiers.
+Correct detections are typical of elongated objects such as a flashlight, where the quality map forms one narrow ridge along the object. The failures in Fig.~\ref{fig:qual} are ring-shaped or open objects (tape, sunglasses): the quality map spreads over the object instead of forming one ridge, so the top-1 peak lands at a position or angle that matches no labelled rectangle. For the clear positive grasp in Fig.~\ref{fig:gradcam}, the scratch classifiers' Grad-CAM maps highlight the regions on both sides of the object where the gripper fingers would close, a sensible cue for a parallel gripper; the ResNet-18 maps are coarse and mostly centred on the patch, because its last feature map is only 3$\times$3 for a 96$\times$96 input. The most confident errors of the best classifier (Fig.~\ref{fig:errors}) are false positives on shiny padlocks, a plum and a wire whisk, and false negatives on bananas, shoes and a sponge, where good and bad rectangles look very similar and the labels themselves are partly ambiguous.
+
+\begin{figure}[t]
+\centering
+\fig{fig11_cls_errors.png}{\columnwidth}
+\caption{Task B: the most confident false positives (top) and false negatives (bottom) of the best classifier, ResNet-18 (RGB-D + mask), with the predicted probability of \emph{graspable} and the object category.}
+\label{fig:errors}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\fig{fig15_det_qualitative.png}{\columnwidth}
+\caption{Task C: ground truth (green) and predicted top-1 grasp (red) of the RGB-D + mask CNN on unseen objects; bottom: predicted quality maps. Three correct and three wrong predictions.}
+\label{fig:qual}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\fig{fig10_gradcam.png}{\columnwidth}
+\caption{Task B: Grad-CAM heat maps (red = regions that most increased the predicted class score).}
+\label{fig:gradcam}
+\end{figure}
+
+\subsection{Summary of hypotheses}
+Table~\ref{tab:hyp} summarises the outcome for each hypothesis.
+
+\begin{table}[t]
+\centering
+\caption{Hypotheses and outcomes.}
+\label{tab:hyp}
+\begin{tabular}{p{1.1cm}p{2.2cm}p{4.3cm}}
+\toprule
+Hyp. & Outcome & Evidence \\
+\midrule
+H1 & Not supported & detection: RGB-D 87.0 vs.\ RGB 87.8\,\% (5 folds), within fold noise; classification: RGB-D + mask \clsGainDepthCnn\ / \clsGainDepthTl\ points vs.\ RGB \\
+H2 & Partly supported & no collapse; worst at partial structured masking; object masking lowest AUC (86.0) \\
+H3 & Tentatively supported, full recipe only & validity model flat at 87--88\,\%, at most 0.6 points below RGB; mask-aug alone 85.3\,\% at $p=1$ \\
+H4 & Partly supported (one fold) & ResNet-18 vs.\ scratch: \clsGainTlRgb\ / \clsGainTlRgbdm\ points (classification), \detGainTl\ points (detection, Holm $p=\mcnTlPHolm$, not significant); RGB vs.\ RGB-D order differs between models \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ============================================================================================
+\section{Discussion}\label{sec:discussion}
+
+\textbf{Why depth adds little on Cornell.} The main surprise is that depth did not improve detection on unseen objects. Each Cornell image shows a single, well-lit object on a plain white table, so the object's outline and orientation are already clear in colour. Depth mostly repeats this information rather than adding new information. With only 885 images, a network can also learn to rely on the easier colour cue and largely ignore depth. The small drop of the plain RGB-D model under heavy masking supports this: a model that depended strongly on depth would have degraded much more.
+
+\textbf{Why partial masking hurts more than full masking.} The U-shaped curve of the plain RGB-D model is explained by the inpainting step. When only part of the depth is missing, Navier--Stokes inpainting fills the holes with smooth, plausible-looking surfaces that can be wrong, for example by smoothing away an object edge or filling the object top with table depth. The network has never seen such artefacts and cannot tell them from real measurements, so it is misled. When all depth is removed, the depth channel becomes zero and carries no information, so the network falls back on RGB. Misleading depth is worse than no depth. This also explains why object and block masking, which create large connected holes that inpainting fills poorly, hurt more than random pixel dropout, which inpainting repairs almost perfectly.
+
+\textbf{Why the validity channel matters.} The two masking-augmented models differ only in the validity channel. Augmentation alone shows the network missing depth, but after inpainting it still cannot tell real depth from invented depth, so it must trust all depth equally little. The validity channel removes this ambiguity: the network can use depth where it was measured and rely on colour where it was not. This agrees with the ideas behind ModDrop \cite{neverova2016} and sparsity-invariant CNNs \cite{uhrig2017}, and suggests a simple rule: when a sensor can fail, tell the network where it failed instead of hiding the failure.
+
+\textbf{Transfer learning.} On fold 0, the ImageNet-pretrained models scored higher than the scratch CNNs with the same input: \clsGainTlRgb\ to \clsGainTlRgbdm\ points for classification and \detGainTl\ points for detection on fold 0. With only 885 images, a network trained from scratch must learn edges, textures and shapes from very little data, whereas the pretrained ResNet-18 already has them; it also converged in a few epochs (Fig.~\ref{fig:clscurves}). In the terms of local search \cite{luger2009}, pretraining gives gradient descent an intelligently constructed initial solution instead of a random one, so the search starts in a good region of the cost landscape and needs only a short descent. In the detector, the U-Net decoder and head are still trained from scratch and the depth and validity filters of the first layer start from averaged RGB filters, so any benefit should come mainly from the pretrained colour features. This would fit the main finding that on Cornell most of the useful information is in the colour image. The direction of the gain was the same in an earlier run (+2.6 and +3.1 points for classification, +6.3 for detection), but its size varied, and the detection gain was measured on one fold and is not significant, so it needs all five folds to be confirmed.
+
+\textbf{Classification vs.\ detection.} Both tasks use the same images and splits, but classification only judges a given rectangle, while detection must also find it. A good classifier can therefore coexist with a weaker detector, which is what we observe: 95--98\,\% classification accuracy against 86--90\,\% detection accuracy on fold 0. In both tasks the depth effect is small: adding depth and the validity mask changed the classifiers by \clsGainDepthCnn\ (scratch) and \clsGainDepthTl\ (ResNet-18) points and, over five folds, changed the detectors by less than the fold-to-fold noise.
+
+\textbf{Practical implications.} A standard RGB-D detector trained on clean depth is weakest exactly in the situations that matter, partial and structured depth loss, even though its average accuracy looks fine. Making it robust is cheap: one extra input channel and random masking during training, with no loss of clean accuracy.
+
+\textbf{Limitations.}
+(1) \emph{Small, simple dataset.} Cornell has 885 images of single objects on a plain background; in clutter, or for objects that are hard to see in colour, depth probably matters more.
+(2) \emph{High variance.} With five folds of 174--180 images, the fold-to-fold spread (3--4 points) is larger than most effects. The 5-fold grid was run before per-image outcomes were stored, so paired tests are available only for the fold-0 notebook experiments.
+(3) \emph{Simulated depth loss.} The masking strategies approximate real failures; real transparent objects can return \emph{wrong} depth rather than none. The robust models were also trained with the same four strategies used at test time, plus complete depth removal, so the test measures robustness to known failure types, not to new ones.
+(4) \emph{Reduced training.} Models were trained for 20 epochs on a laptop GPU, which limits absolute accuracy, although all models were treated equally.
+(5) \emph{Single fold for classification and transfer learning.} These comparisons use fold 0 only, report one run, and carry more uncertainty than the 5-fold detection results; retraining the same fold-0 detectors on different hardware moved their accuracy by up to about five points.
+(6) \emph{Offline metric.} The rectangle criterion is an offline proxy; no grasps were executed on a robot.
+
+\textbf{Future work.} Repeat the study on larger and cluttered datasets such as Jacquard \cite{depierre2018} and GraspNet-1Billion \cite{fang2020}; test with real transparent and reflective objects; train with some masking strategies and test with others; compare inpainting with zero filling; run classification and transfer learning on all five folds with paired tests; execute grasps on a real robot; and use a genetic algorithm or simulated annealing \cite{kruse2022,luger2009} to tune the settings that gradient descent cannot optimise, such as the masking probability during training and the learning rate.
+
+% ============================================================================================
+\section{Conclusion}\label{sec:conclusion}
+
+We studied how CNN grasp detectors and classifiers depend on depth when tested on unseen objects of the Cornell Grasp Dataset and when 0--100\,\% of the depth is removed. On Cornell, depth gave no measurable benefit for detection (RGB-D 87.0\,\% vs.\ RGB 87.8\,\%), and an RGB-D model trained on clean depth was hurt most by partial, structured depth loss rather than by complete loss, because inpainted depth misleads it. Random depth masking alone did not fix this, but masking augmentation combined with a depth-validity input channel produced the RGB-D detector that stayed closest to the RGB-only baseline (87.2--88.4\,\%, at most 0.6 points below it at any masking level), at the cost of one extra input channel. Grasp-rectangle classification showed no consistent effect of depth. The ImageNet-pretrained ResNet-18 scored higher than the scratch CNN with the same input in both tasks (\clsAccTlRgbdm\,\% against \clsAccCnnRgbdm\,\% for classification, \detAccTlRgbdm\,\% against \detAccCnnRgbdm\,\% for detection), but on one fold only, and the detection gain is not significant. Because fold-to-fold variation is larger than most differences, these results are trends; larger and more cluttered datasets are needed to confirm them.
+
+% ============================================================================================
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}
