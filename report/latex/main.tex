@@ -54,6 +54,8 @@
 \newcommand{\githuburl}{https://github.com/saikrishna389/grasp15-incomplete-depth}
 \newcommand{\doiurl}{https://doi.org/10.5281/zenodo.25396165}
 \newcommand{\kaggleurl}{https://www.kaggle.com/code/krishna389/grasp15-incomplete-depth}
+\newcommand{\githuburlB}{https://github.com/Uttam-Muthukrishnan/grasp-detection-incomplete-depth}
+\newcommand{\kaggleurlB}{https://www.kaggle.com/code/uttammuthukrishnan/grasp-detection-with-incomplete-depth-cornell}
 % ------------------------------------------------------------------ end of REPORT MACROS
 
 \begin{document}
@@ -332,7 +334,7 @@ Model selection & best val.\ accuracy & best val.\ rectangle acc. \\
 
 \textbf{Implementation and hardware.} Python 3.9, PyTorch 2.8 \cite{paszke2019}, torchvision, OpenCV and scikit-learn. The 5-fold detection grid was trained on an Apple MacBook Pro (M4, 24\,GB) with the MPS backend; one detector takes about 25 minutes for 20 epochs, and the grid ran overnight. The notebook experiments (classification and fold-0 transfer learning) were run on a Kaggle GPU notebook. Seeds are fixed (seed 0 for training, 123 for test masks).
 
-\textbf{Reproducibility.} Code, notebook and result files are public at \url{\githuburl} (archived at \url{\doiurl}); the notebook also runs on Kaggle (\url{\kaggleurl}). All numbers in Section~\ref{sec:results} are produced by this code: the 5-fold detection numbers come from \texttt{results/obj\_fold*.csv}, the classification and transfer-learning numbers from the Kaggle notebook run, whose tables are stored in \texttt{results/}. An earlier complete run of the same notebook is kept in \texttt{results/earlier\_run/}.
+\textbf{Reproducibility.} Code, notebook and result files are public at \url{\githuburl} and \url{\githuburlB} (archived at \url{\doiurl}); the notebook also runs on Kaggle (\url{\kaggleurl}, \url{\kaggleurlB}). All numbers in Section~\ref{sec:results} are produced by this code: the 5-fold detection numbers come from \texttt{results/obj\_fold*.csv}, the classification and transfer-learning numbers from the Kaggle notebook run, whose tables are stored in \texttt{results/}. An earlier complete run of the same notebook is kept in \texttt{results/earlier\_run/}.
 
 \textbf{Front end.} A small Gradio web application (\texttt{app/app.py}) loads a trained detector, lets a user upload a Cornell image and its depth, choose a masking strategy and remove 0--100\,\% of the depth with a slider, and shows the predicted grasps, the quality map and the best grasp's parameters (Fig.~\ref{fig:frontend}). In the example, the RGB-D + validity-mask CNN places its best grasp across the middle of a remote control both with full depth and with all depth removed (quality 0.91), which illustrates the robustness measured in Section~\ref{sec:results}.
 
