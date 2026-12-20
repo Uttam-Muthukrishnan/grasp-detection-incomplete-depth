@@ -1,0 +1,3 @@
+reference,other,p,p_holm,only_reference_correct,only_other_correct
+CNN (RGB-D+mask),CNN (RGB),1.000000,1.0,5,5
+CNN (RGB-D+mask),ResNet-18 TL (RGB-D+mask),0.541256,1.0,10,14

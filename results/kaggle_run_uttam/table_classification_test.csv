@@ -1,0 +1,5 @@
+model,accuracy,precision,recall,f1,roc_auc,params_M,ms_per_patch
+CNN (RGB),0.953,0.946,0.956,0.950,0.991,1.175,0.600
+CNN (RGB-D+mask),0.942,0.935,0.944,0.939,0.990,1.175,0.813
+ResNet-18 TL (RGB),0.969,0.966,0.966,0.966,0.994,11.178,0.422
+ResNet-18 TL (RGB-D+mask),0.976,0.974,0.974,0.974,0.996,11.184,0.726

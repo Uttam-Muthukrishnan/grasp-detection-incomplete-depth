@@ -103,6 +103,13 @@ A grasp counts as correct when it overlaps a labelled rectangle by more than 25 
 | ResNet-18 (ImageNet), RGB | 96.7 | not run |
 | ResNet-18 (ImageNet), RGB-D + validity mask | **97.7** | **89.8** |
 
+**Independent re-run (Uttam's Kaggle account, T4 GPU).** The same notebook was run again from scratch on
+[Uttam's Kaggle](https://www.kaggle.com/code/uttammuthukrishnan/grasp-detection-with-incomplete-depth-cornell):
+classification 95.3 / 94.2 / 96.9 / 97.6 % and detection 89.8 / 89.8 / not run / 92.0 % (same row order as above;
+McNemar ResNet-18 vs. scratch CNN p = 0.54, not significant). The numbers move by about 1–3 points between runs, but every
+conclusion below stays the same. Notebook with outputs: [`notebooks/grasp15_kaggle_run_uttam.ipynb`](notebooks/grasp15_kaggle_run_uttam.ipynb),
+tables: [`results/kaggle_run_uttam/`](results/kaggle_run_uttam/).
+
 ### What this means
 
 * **RQ1, not supported.** On Cornell (one object on a plain white table) colour alone is enough; depth gave no measurable gain.
@@ -178,7 +185,8 @@ pattern and drag the *depth removed* slider to watch the predicted grasp change.
 │   ├── pipeline.png              pipeline diagram
 │   └── images/frontend.png       screenshot of the web demo
 ├── notebooks/
-│   └── grasp15_phase2.ipynb      main notebook, with the outputs of the Kaggle run
+│   ├── grasp15_phase2.ipynb      main notebook, with the outputs of the reported Kaggle run
+│   └── grasp15_kaggle_run_uttam.ipynb   independent re-run on Uttam's Kaggle account
 ├── grasp15/                      the Python package
 │   ├── data.py                   loading Cornell, cropping, normalisation, object-wise splits
 │   ├── masking.py                the four depth-masking patterns + inpainting
