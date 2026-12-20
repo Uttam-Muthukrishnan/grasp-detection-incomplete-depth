@@ -182,6 +182,7 @@ pattern and drag the *depth removed* slider to watch the predicted grasp change.
 │   └── Final_Presentation.pptx   project presentation slides
 ├── docs/
 │   ├── Phase2_Proposal.docx      project proposal
+│   ├── Phase2_Proposal.pdf       project proposal (PDF)
 │   ├── pipeline.png              pipeline diagram
 │   └── images/frontend.png       screenshot of the web demo
 ├── notebooks/
