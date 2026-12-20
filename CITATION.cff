@@ -7,15 +7,16 @@ abstract: >-
   including a CNN trained from scratch, an ImageNet-pretrained ResNet-18 (transfer learning),
   a depth-validity input channel and depth-masking augmentation.
 authors:
-  - family-names: "Nadakuduru"
-    given-names: "Sai Krishna"
   - family-names: "Muthukrishnan"
     given-names: "Uttam"
-version: 1.0.1
-date-released: 2026-12-18
+    affiliation: "University of Europe for Applied Sciences"
+  - family-names: "Nadakuduru"
+    given-names: "Sai Krishna"
+    affiliation: "University of Europe for Applied Sciences"
+version: 1.1.0
+date-released: 2026-12-20
 license: MIT
-doi: "10.5281/zenodo.25396165"
-repository-code: "https://github.com/saikrishna389/grasp15-incomplete-depth"
+repository-code: "https://github.com/Uttam-Muthukrishnan/grasp-detection-incomplete-depth"
 keywords:
   - grasp detection
   - convolutional neural networks
