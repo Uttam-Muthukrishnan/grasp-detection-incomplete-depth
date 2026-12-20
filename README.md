@@ -1,6 +1,6 @@
 # Grasp Detection When Depth Measurements Are Incomplete
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25396165.svg)](https://doi.org/10.5281/zenodo.25396165)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25448244.svg)](https://doi.org/10.5281/zenodo.25448244)
 ![Python](https://img.shields.io/badge/python-3.9%2B-blue)
 ![PyTorch](https://img.shields.io/badge/PyTorch-2.x-ee4c2c)
 ![License: MIT](https://img.shields.io/badge/license-MIT-green)
@@ -12,9 +12,9 @@ parts of the depth image to see which models keep working.
 Pattern Recognition course project (Project 15 of the IEEE SEA 2027 CNN project catalogue),
 University of Europe for Applied Sciences, by **Uttam Muthukrishnan** and **Sai Krishna Nadakuduru**.
 
-| 📄 Final report | 🎞️ Slides | 📓 Notebook (Kaggle) | 💾 Archived code (Zenodo) |
+| 📄 Final report | 🎞️ Slides | 📓 Notebook (Kaggle) | 💾 Archived code (Zenodo DOI) |
 |---|---|---|---|
-| [`report/Final_Report.pdf`](report/Final_Report.pdf) | [`presentation/Final_Presentation.pptx`](presentation/Final_Presentation.pptx) | [Uttam's notebook](https://www.kaggle.com/code/uttammuthukrishnan/grasp-detection-with-incomplete-depth-cornell) · [Sai's notebook](https://www.kaggle.com/code/krishna389/grasp15-incomplete-depth) | [10.5281/zenodo.25396165](https://doi.org/10.5281/zenodo.25396165) |
+| [`report/Final_Report.pdf`](report/Final_Report.pdf) | [`presentation/Final_Presentation.pptx`](presentation/Final_Presentation.pptx) | [Uttam's notebook](https://www.kaggle.com/code/uttammuthukrishnan/grasp-detection-with-incomplete-depth-cornell) · [Sai's notebook](https://www.kaggle.com/code/krishna389/grasp15-incomplete-depth) | [10.5281/zenodo.25448244](https://doi.org/10.5281/zenodo.25448244) (this repo) · [10.5281/zenodo.25396165](https://doi.org/10.5281/zenodo.25396165) (course submission) |
 
 ---
 
@@ -238,7 +238,7 @@ pattern and drag the *depth removed* slider to watch the predicted grasp change.
 
 Course: Pattern Recognition, University of Europe for Applied Sciences (Potsdam), 2026.
 
-If you use this code, please cite it with the DOI [10.5281/zenodo.25396165](https://doi.org/10.5281/zenodo.25396165) (see [`CITATION.cff`](CITATION.cff)).
+If you use this code, please cite it with the DOI [10.5281/zenodo.25448244](https://doi.org/10.5281/zenodo.25448244) (see [`CITATION.cff`](CITATION.cff)). The version submitted for the course is archived under [10.5281/zenodo.25396165](https://doi.org/10.5281/zenodo.25396165).
 
 **Main references:** Jiang et al., ICRA 2011 (Cornell dataset, rectangle representation); Lenz et al., IJRR 2015;
 Redmon & Angelova, ICRA 2015; Morrison et al., RSS 2018 (GG-CNN); Kumra et al., IROS 2020 (GR-ConvNet);
